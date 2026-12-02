@@ -1,0 +1,32 @@
+name: Build Samsung
+on:
+  push:
+    paths:
+      - 'samsung.zip'
+      - '.github/workflows/build-samsung.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empaquetar
+        run: |
+          unzip -q -o samsung.zip -d src
+          FILE=$(find src -name config.xml | head -n1)
+          DIR=$(dirname "$FILE")
+          (cd "$DIR" && zip -qr "$GITHUB_WORKSPACE/TVLibre-Samsung.wgt" . -x "LEEME.txt")
+          cp samsung.zip TVLibre-Samsung-proyecto.zip
+          ls -la TVLibre-Samsung.wgt TVLibre-Samsung-proyecto.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: samsung-latest
+          name: TV Libre Samsung (última versión)
+          body: |
+            TVLibre-Samsung.wgt: paquete SIN firmar. Para instalarlo en la TV hay que firmarlo con tu certificado de Tizen Studio.
+            TVLibre-Samsung-proyecto.zip: los archivos para copiar dentro de un proyecto de Tizen Studio (ver LEEME.txt).
+          files: |
+            TVLibre-Samsung.wgt
+            TVLibre-Samsung-proyecto.zip
